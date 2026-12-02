@@ -214,6 +214,11 @@ def validate_quantity(quantity):
 def add_product():
     try:
         sku = input("Enter new SKU: ")
+
+        while find_by_SKU(sku) is not None:
+            print("Error: Duplicate SKU. Please enter a unique SKU.")
+            sku = input("Enter new SKU: ")
+
         name = input("Enter product name: ")
         category = input("Enter product category: ")
         price = float(input("Enter unit price: "))
@@ -243,8 +248,8 @@ def restock_product():
             raise ValueError("Product not found")
         quantity_before = product["quantity"]
         amount = int(input("Enter restock quantity: "))
-        if amount < 0:
-            raise ValueError("Restock quantity cannot be negative")
+        if amount <= 0:
+            raise ValueError("Restock quantity must be positive")
         product["quantity"] += amount
         quantity_after = product["quantity"]
         print(f"Quantity before restock: {quantity_before}")
