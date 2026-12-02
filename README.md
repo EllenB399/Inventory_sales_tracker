@@ -87,3 +87,26 @@ Enter your choice (1-6):
 ---
 
 _**Week 6**_ – This week, I updated the prototype with a repeating command-line menu. I implemented separate functions for displaying the menu, adding a product, finding by SKU, restocking, and recording a sale. Useful values are returned for each function. _**Acceptance Check**_: I successfully added a product, restocked it, sold some of it, viewed the final inventory, and exited the program. I recorded my tests and uploaded a test file to my tests folder.
+
+---
+
+_**Week 7**_– This week, I updated the repeating command-line menu to include normalized features as well as a product-name search. I normalized SKU, name, and category. I reviewed user prompts to make sure everything was readable. I made sure prices were displayed with two decimal places. I also completed the following tests:
+
+**Test Log**
+
+1) I tested the different features of the program to make sure they work correctly. When adding a product, I tested entering a new SKU and an existing SKU. The program successfully accepts unique SKUs and asks the user to enter another SKU if a duplicate is entered.
+
+2) I tested SKU normalization by entering SKUs with lowercase letters and extra spaces. The program correctly recognizes them as the same SKU.
+
+3) I tested searching with full product names and partial words. I also tested using uppercase and lowercase letters to make sure the search works regardless of capitalization.
+
+4) I tested the validation features by entering empty product information, negative inventory quantities, zero or negative prices, and invalid sales quantities. The program correctly displays error messages when invalid information is entered.
+
+5) I tested attempting to sell more products than are available in inventory. The program rejects the sale and does not change the product quantity.
+
+6) I tested the inventory report and sales receipt to make sure product information is displayed clearly and prices use two decimal places.
+
+All my tests passed successfully.
+
+---
+
