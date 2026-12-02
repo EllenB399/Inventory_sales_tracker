@@ -335,3 +335,225 @@ def main():
         else:
             print("Invalid choice. Please try again.")
 main()
+
+#WEEK 7
+#Store product information
+products = [
+    {
+        "sku": "DRK001",
+        "name": "Latte",
+        "category": "Drink",
+        "unit_price": 3.00,
+        "quantity": 2,
+        "low_stock_threshold": 3,
+        "active_status": True
+    },
+    {
+        "sku": "DRK002",
+        "name": "Drip Coffee",
+        "category": "Drink",
+        "unit_price": 2.00,
+        "quantity": 20,
+        "low_stock_threshold": 5,
+        "active_status": True
+    },
+    {
+        "sku": "FD001",
+        "name": "Blueberry Scone",
+        "category": "Food",
+        "unit_price": 3.00,
+        "quantity": 8,
+        "low_stock_threshold": 2,
+        "active_status": True
+    }
+]
+# Function for normalizing SKU
+def normalize_sku(sku):
+    return sku.strip().upper()
+
+#Function for find by SKU
+def find_by_SKU(sku):
+    sku = normalize_sku(sku)
+    for product in products:
+        if product["sku"] == sku:
+            return product
+    return None
+
+# Function for searching products by name
+def search_products_by_name(search_text):
+    search_text = search_text.strip().casefold()
+    if search_text == "":
+        print("Search cannot be empty.")
+        return []
+    results = []
+    for product in products:
+        if search_text in product["name"].casefold():
+            results.append(product)
+    return results
+
+#Function for product validation
+def validate_product(sku, name, category, price, quantity):
+    if sku == "":
+        raise ValueError("SKU cannot be empty")
+    if find_by_SKU(sku) is not None:
+        raise ValueError("Duplicate SKU")
+    if name == "":
+        raise ValueError("Product name cannot be empty")
+    if category == "":
+        raise ValueError("Category cannot be empty")
+    if price <= 0:
+        raise ValueError("Price must be positive")
+    if quantity < 0:
+        raise ValueError("Quantity cannot be negative")
+    return True
+
+#Function for quantity validation
+def validate_quantity(quantity):
+    if quantity <= 0:
+        raise ValueError("Quantity must be positive")
+    return True
+
+#Function for adding product
+def add_product():
+    try:
+        sku = normalize_sku(input("Enter new SKU: "))
+        while find_by_SKU(sku) is not None:
+            print("Error: Duplicate SKU. Please enter a unique SKU.")
+            sku = normalize_sku(input("Enter new SKU: "))
+        name = input("Enter product name: ").strip()
+        category = input("Enter product category: ").strip()
+        price = float(input("Enter unit price: $ "))
+        quantity = int(input("Enter quantity: "))
+        validate_product(sku, name, category, price, quantity)
+        new_product = {
+            "sku": sku,
+            "name": name,
+            "category": category,
+            "unit_price": price,
+            "quantity": quantity,
+            "low_stock_threshold": 3,
+            "active_status": True
+        }
+        products.append(new_product)
+        print("Product successfully added!")
+        return new_product
+    except ValueError as error:
+        print(f"Error: {error}")
+        return None
+
+#Function for restocking
+def restock_product():
+    try:
+        sku = input("Enter SKU to restock: ")
+        product = find_by_SKU(sku)
+        if product is None:
+            raise ValueError("Product not found")
+        quantity_before = product["quantity"]
+        amount = int(input("Enter restock quantity: "))
+        if amount <= 0:
+            raise ValueError("Restock quantity must be positive")
+        product["quantity"] += amount
+        quantity_after = product["quantity"]
+        print(f"Quantity before restock: {quantity_before}")
+        print(f"Quantity after restock: {quantity_after}")
+        return quantity_before, quantity_after
+    except ValueError as error:
+        print(f"Error: {error}")
+        return None
+
+#Function for recording sale
+def record_sale():
+    try:
+        sku = input("Enter SKU to sell: ")
+        product = find_by_SKU(sku)
+        if product is None:
+            raise ValueError("Product not found")
+        if not product["active_status"]:
+            raise ValueError("Product is inactive")
+        sell_quantity = int(input("Enter quantity to sell: "))
+        validate_quantity(sell_quantity)
+        if sell_quantity > product["quantity"]:
+            raise ValueError("Sale exceeds available inventory")
+        subtotal = product["unit_price"] * sell_quantity
+        product["quantity"] -= sell_quantity
+        print("\n*** Sales Receipt ***")
+        print(f"Product: {product['name']}")
+        print(f"Unit Price: ${product['unit_price']:.2f}")
+        print(f"Quantity Sold: {sell_quantity}")
+        print(f"Subtotal: ${subtotal:.2f}")
+        print(f"Remaining Quantity: {product['quantity']}")
+        return subtotal
+    except ValueError as error:
+        print(f"Error: {error}")
+        return None
+
+#Function for displaying inventory
+def display_inventory():
+    print("\n*** Inventory Report ***")
+    print("------------------------------------------")
+    for product in products:
+        print(f"SKU: {product['sku']}")
+        print(f"Name: {product['name']}")
+        print(f"Category: {product['category']}")
+        print(f"Unit Price: ${product['unit_price']:.2f}")
+        print(f"Quantity: {product['quantity']}")
+        print(f"Active Status: {product['active_status']}")
+        print("------------------------------------------")
+
+#Function for displaying menu
+def display_menu():
+    print("\n*** Menu Actions ***")
+    print("1. Add Product")
+    print("2. Find Product by SKU")
+    print("3. Search Product by Name")
+    print("4. Restock Product")
+    print("5. Sale Transaction")
+    print("6. Inventory Report")
+    print("7. Exit")
+
+#Function for repeating command line menu
+def main():
+    while True:
+        display_menu()
+        choice = input("Enter your choice (1-7): ").strip()
+        if choice == "1":
+            add_product()
+        elif choice == "2":
+            sku = input("Enter SKU to find: ").strip()
+            product = find_by_SKU(sku)
+            if product is not None:
+                print("\n*** Product Found ***")
+                print(f"SKU: {product['sku']}")
+                print(f"Name: {product['name']}")
+                print(f"Category: {product['category']}")
+                print(f"Unit Price: ${product['unit_price']:.2f}")
+                print(f"Quantity: {product['quantity']}")
+            else:
+                print("Product not found.")
+        elif choice == "3":
+            search_text = input("Enter product name or keyword: ")
+            results = search_products_by_name(search_text)
+            if results:
+                print("\n Search Results: ")
+                for product in results:
+                    print("------------------------------------------")
+                    print(f"SKU: {product['sku']}")
+                    print(f"Name: {product['name']}")
+                    print(f"Category: {product['category']}")
+                    print(f"Unit Price: ${product['unit_price']:.2f}")
+                    print(f"Quantity: {product['quantity']}")
+                print("------------------------------------------")
+            else:
+                print("No matching products found.")
+        elif choice == "4":
+            restock_product()
+        elif choice == "5":
+            record_sale()
+        elif choice == "6":
+            display_inventory()
+        elif choice == "7":
+            print("Exiting Program.")
+            break
+        else:
+            print("Invalid choice. Please enter a number between 1 and 7.")
+main()
