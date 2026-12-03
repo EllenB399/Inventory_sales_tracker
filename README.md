@@ -110,3 +110,7 @@ All my tests passed successfully.
 
 ---
 
+_**Week 8**_– This week, I updated my code from Week 7. The updated version stores products in a dictionary keyed by SKU. Sales are stored in a list of dictionaries. Reports were implemented for complete inventory, low-stock, and chronological sales-history. A product-update action was added, allowing changes to product fields without deleting past sales history. The menu display is also updated to display more options. _**Acceptance Check**_: I searched 5 products with SKU and Name searches and viewed their reports. I updated a product's information. I viewed the sales-history report. I completed a new sale and verified that the sales-history report displayed the new sale. I saved my written test notes to my test file.
+
+---
+
