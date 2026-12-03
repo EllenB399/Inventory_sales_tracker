@@ -557,3 +557,425 @@ def main():
         else:
             print("Invalid choice. Please enter a number between 1 and 7.")
 main()
+
+#WEEK 8
+#Store product information in a dictionary
+products = {
+    "DRK001": {
+        "sku": "DRK001",
+        "name": "Latte",
+        "category": "Drink",
+        "unit_price": 3.00,
+        "quantity": 2,
+        "low_stock_threshold": 3,
+        "active_status": True
+    },
+    "DRK002": {
+        "sku": "DRK002",
+        "name": "Drip Coffee",
+        "category": "Drink",
+        "unit_price": 2.00,
+        "quantity": 20,
+        "low_stock_threshold": 5,
+        "active_status": True
+    },
+    "FD001": {
+        "sku": "FD001",
+        "name": "Blueberry Scone",
+        "category": "Food",
+        "unit_price": 3.00,
+        "quantity": 8,
+        "low_stock_threshold": 2,
+        "active_status": True
+    },
+    "FD002": {
+        "sku": "FD002",
+        "name": "Cranberry Scone",
+        "category": "Food",
+        "unit_price": 3.00,
+        "quantity": 4,
+        "low_stock_threshold": 2,
+        "active_status": True
+    },
+    "FD003": {
+        "sku": "FD003",
+        "name": "Bagel",
+        "category": "Food",
+        "unit_price": 3.50,
+        "quantity": 12,
+        "low_stock_threshold": 3,
+        "active_status": True
+    }
+}
+
+#Store sales transactions in a list of dictionaries
+sales_history = [
+    {
+        "transaction_id": "TXN1",
+        "sku": "DRK001",
+        "product_name": "Latte",
+        "unit_price": 3.00,
+        "quantity_sold": 1,
+        "subtotal": 3.00,
+        "date": "2026-12-01 09:00:00"
+    },
+    {
+        "transaction_id": "TXN2",
+        "sku": "FD001",
+        "product_name": "Blueberry Scone",
+        "unit_price": 3.00,
+        "quantity_sold": 2,
+        "subtotal": 6.00,
+        "date": "2026-12-01 10:30:00"
+    },
+    {
+        "transaction_id": "TXN3",
+        "sku": "DRK002",
+        "product_name": "Drip Coffee",
+        "unit_price": 2.00,
+        "quantity_sold": 1,
+        "subtotal": 2.00,
+        "date": "2026-12-02 08:15:00"
+    }
+]
+
+#Function for normalizing SKU
+def normalize_sku(sku):
+    return sku.strip().upper()
+
+#Function for finding product by SKU
+def find_by_SKU(sku):
+    sku = normalize_sku(sku)
+    return products.get(sku)
+
+#Function for searching products by name
+def search_products_by_name(search_text):
+    search_text = search_text.strip().casefold()
+    if search_text == "":
+        print("Search cannot be empty.")
+        return []
+    results = []
+    for product in products.values():
+        if search_text in product["name"].casefold():
+            results.append(product)
+    return results
+
+#Function for product validation
+def validate_product(sku, name, category, price, quantity):
+    if sku.strip() == "":
+        raise ValueError("SKU cannot be empty")
+    if find_by_SKU(sku) is not None:
+        raise ValueError("Duplicate SKU")
+    if name.strip() == "":
+        raise ValueError("Product name cannot be empty")
+    if category.strip() == "":
+        raise ValueError("Category cannot be empty")
+    if price <= 0:
+        raise ValueError("Price must be positive")
+    if quantity < 0:
+        raise ValueError("Quantity cannot be negative")
+    return True
+
+#Function for quantity validation
+def validate_quantity(quantity):
+    if quantity <= 0:
+        raise ValueError("Quantity must be positive")
+    return True
+
+#Function for adding product
+def add_product():
+    try:
+        sku = normalize_sku(input("Enter new SKU: "))
+        while find_by_SKU(sku) is not None:
+            print("Error: Duplicate SKU. Please enter a unique SKU.")
+            sku = normalize_sku(input("Enter new SKU: "))
+        name = input("Enter product name: ").strip()
+        category = input("Enter product category: ").strip()
+        price = float(input("Enter unit price: $ "))
+        quantity = int(input("Enter quantity: "))
+        validate_product(sku, name, category, price, quantity)
+        new_product = {
+            "sku": sku,
+            "name": name,
+            "category": category,
+            "unit_price": price,
+            "quantity": quantity,
+            "low_stock_threshold": 3,
+            "active_status": True
+        }
+        #Add product using SKU as dictionary key
+        products[sku] = new_product
+        print("Product successfully added!")
+        return new_product
+    except ValueError as error:
+        print(f"Error: {error}")
+        return None
+
+#Function for restocking
+def restock_product():
+    try:
+        sku = normalize_sku(input("Enter SKU to restock: "))
+        product = find_by_SKU(sku)
+        if product is None:
+            raise ValueError("Product not found")
+        quantity_before = product["quantity"]
+        amount = int(input("Enter restock quantity: "))
+        if amount <= 0:
+            raise ValueError("Restock quantity must be positive")
+        product["quantity"] += amount
+        quantity_after = product["quantity"]
+        print(f"Quantity before restock: {quantity_before}")
+        print(f"Quantity after restock: {quantity_after}")
+        return quantity_before, quantity_after
+    except ValueError as error:
+        print(f"Error: {error}")
+        return None
+
+#Function for recording sale
+def record_sale():
+    try:
+        sku = input("Enter SKU to sell: ")
+        product = find_by_SKU(sku)
+        if product is None:
+            raise ValueError("Product not found")
+        if not product["active_status"]:
+            raise ValueError("Product is inactive")
+        sell_quantity = int(input("Enter quantity to sell: "))
+        validate_quantity(sell_quantity)
+        if sell_quantity > product["quantity"]:
+            raise ValueError("Sale exceeds available inventory")
+        #Get and validate transaction date before updating inventory
+        sale_date = input(
+            "Enter transaction date and time "
+            "(YYYY-MM-DD HH:MM:SS): "
+        ).strip()
+        from datetime import datetime
+        try:
+            datetime.strptime(sale_date, "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            raise ValueError(
+                "Invalid date. Use YYYY-MM-DD HH:MM:SS."
+            )
+        subtotal = product["unit_price"] * sell_quantity
+        product["quantity"] -= sell_quantity
+        #Create sales transaction
+        transaction_number = len(sales_history) + 1
+        transaction_id = "TXN" + str(transaction_number)
+        transaction = {
+            "transaction_id": transaction_id,
+            "sku": product["sku"],
+            "product_name": product["name"],
+            "unit_price": product["unit_price"],
+            "quantity_sold": sell_quantity,
+            "subtotal": subtotal,
+            "date": sale_date
+        }
+        #Add transaction to sales history
+        sales_history.append(transaction)
+        print("\n*** Sales Receipt ***")
+        print(f"Transaction ID: {transaction_id}")
+        print(f"Product: {product['name']}")
+        print(f"Unit Price: ${product['unit_price']:.2f}")
+        print(f"Quantity Sold: {sell_quantity}")
+        print(f"Subtotal: ${subtotal:.2f}")
+        print(f"Remaining Quantity: {product['quantity']}")
+        return subtotal
+    except ValueError as error:
+        print(f"Error: {error}")
+        return None
+
+#Function for displaying complete inventory report
+def display_inventory():
+    print("\n*** Inventory Report ***")
+    print("------------------------------------------")
+    for product in products.values():
+        print(f"SKU: {product['sku']}")
+        print(f"Name: {product['name']}")
+        print(f"Category: {product['category']}")
+        print(f"Unit Price: ${product['unit_price']:.2f}")
+        print(f"Quantity: {product['quantity']}")
+        print(
+            f"Low Stock Threshold: "
+            f"{product['low_stock_threshold']}"
+        )
+        print(f"Active Status: {product['active_status']}")
+        print("------------------------------------------")
+    total_products = len(products)
+    total_units = 0
+    inventory_value = 0
+    for product in products.values():
+        total_units += product["quantity"]
+        inventory_value += (
+            product["unit_price"] * product["quantity"]
+        )
+    print(f"Total Products: {total_products}")
+    print(f"Total Units: {total_units}")
+    print(f"Total Inventory Value: ${inventory_value:.2f}")
+
+#Function for displaying low-stock report
+def display_low_stock_report():
+    print("\n*** Low Stock Report ***")
+    print("------------------------------------------")
+    low_stock_count = 0
+    for product in products.values():
+        if product["quantity"] <= product["low_stock_threshold"]:
+            print(f"SKU: {product['sku']}")
+            print(f"Name: {product['name']}")
+            print(f"Quantity: {product['quantity']}")
+            print(
+                f"Low Stock Threshold: "
+                f"{product['low_stock_threshold']}"
+            )
+            print("------------------------------------------")
+            low_stock_count += 1
+    if low_stock_count == 0:
+        print("No products are currently low in stock.")
+    print(f"Total Low Stock Products: {low_stock_count}")
+
+#Function for getting transaction date
+def get_transaction_date(transaction):
+    return transaction["date"]
+
+#Function for displaying chronological sales history
+def display_sales_history():
+    print("\n*** Sales History Report ***")
+    print("------------------------------------------")
+    chronological_sales = sorted(
+        sales_history,
+        key=get_transaction_date
+    )
+    total_sales = 0
+    if not chronological_sales:
+        print("No sales transactions recorded.")
+        return
+    for transaction in chronological_sales:
+        print(f"Transaction ID: {transaction['transaction_id']}")
+        print(f"Date: {transaction['date']}")
+        print(f"SKU: {transaction['sku']}")
+        print(f"Product: {transaction['product_name']}")
+        print(f"Unit Price: ${transaction['unit_price']:.2f}")
+        print(f"Quantity Sold: {transaction['quantity_sold']}")
+        print(f"Subtotal: ${transaction['subtotal']:.2f}")
+        print("------------------------------------------")
+        total_sales += transaction["subtotal"]
+    print(f"Total Transactions: {len(sales_history)}")
+    print(f"Total Sales Revenue: ${total_sales:.2f}")
+
+#Function for updating product
+def update_product():
+    try:
+        sku = normalize_sku(input("Enter SKU to update: "))
+        product = find_by_SKU(sku)
+        if product is None:
+            raise ValueError("Product not found.")
+        print("\n*** Update Product ***")
+        print("Press Enter to keep the current value.")
+        #Collect new product information
+        new_name = input("Enter new product name: ").strip()
+        new_category = input("Enter new category: ").strip()
+        new_price = input("Enter new unit price: ").strip()
+        new_quantity = input("Enter new quantity: ").strip()
+        new_threshold = input(
+            "Enter new low-stock threshold: "
+        ).strip()
+        new_status = input(
+            "Enter active status (yes/no): "
+        ).strip().casefold()
+        #Validate new information before updating product
+        if new_price != "":
+            price = float(new_price)
+            if price <= 0:
+                raise ValueError("Price must be positive.")
+        if new_quantity != "":
+            quantity = int(new_quantity)
+            if quantity < 0:
+                raise ValueError("Quantity cannot be negative.")
+        if new_threshold != "":
+            threshold = int(new_threshold)
+            if threshold < 0:
+                raise ValueError("Threshold cannot be negative.")
+        if new_status not in ["", "yes", "no"]:
+            raise ValueError("Please enter yes or no.")
+        #Apply changes after all entries are validated
+        if new_name != "":
+            product["name"] = new_name
+        if new_category != "":
+            product["category"] = new_category
+        if new_price != "":
+            product["unit_price"] = price
+        if new_quantity != "":
+            product["quantity"] = quantity
+        if new_threshold != "":
+            product["low_stock_threshold"] = threshold
+        if new_status == "yes":
+            product["active_status"] = True
+        elif new_status == "no":
+            product["active_status"] = False
+        print("Product successfully updated!")
+        return product
+    except ValueError as error:
+        print(f"Error: {error}")
+        return None
+
+#Function for displaying menu
+def display_menu():
+    print("\n*** Menu Actions ***")
+    print("1. Add Product")
+    print("2. Find Product by SKU")
+    print("3. Search Product by Name")
+    print("4. Restock Product")
+    print("5. Sale Transaction")
+    print("6. Update Product")
+    print("7. Complete Inventory Report")
+    print("8. Low Stock Report")
+    print("9. Sales History Report")
+    print("10. Exit")
+
+#Function for repeating command line menu
+def main():
+    while True:
+        display_menu()
+        choice = input("Enter your choice (1-10): ").strip()
+        if choice == "1":
+            add_product()
+        elif choice == "2":
+            sku = input("Enter SKU to find: ")
+            product = find_by_SKU(sku)
+            if product is not None:
+                print("\n*** Product Found ***")
+                for key, value in product.items():
+                    print(f"{key}: {value}")
+            else:
+                print("Product not found.")
+        elif choice == "3":
+            search_text = input("Enter product name or keyword: ")
+            results = search_products_by_name(search_text)
+            if results:
+                print("\n*** Search Results ***")
+                for product in results:
+                    print("------------------------------------------")
+                    print(f"SKU: {product['sku']}")
+                    print(f"Name: {product['name']}")
+                    print(f"Category: {product['category']}")
+                    print(f"Unit Price: ${product['unit_price']:.2f}")
+                    print(f"Quantity: {product['quantity']}")
+            elif search_text.strip() != "":
+                print("No matching products found.")
+        elif choice == "4":
+            restock_product()
+        elif choice == "5":
+            record_sale()
+        elif choice == "6":
+            update_product()
+        elif choice == "7":
+            display_inventory()
+        elif choice == "8":
+            display_low_stock_report()
+        elif choice == "9":
+            display_sales_history()
+        elif choice == "10":
+            print("Exiting Program.")
+            break
+        else:
+            print("Invalid choice. Please enter a number between 1 and 10.")
+main()
