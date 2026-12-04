@@ -117,22 +117,28 @@ _**Week 8**_– This week, I updated my code from Week 7. The updated version st
 _**Week 9**_– This week, I updated my code by adding a Product class with attributes and methods that enforce the product business rules. 
 
 Here is a simple UML diagram of the Product class:
-+--------------------------------------+
-|                Product               |
-+--------------------------------------+
-| sku                                  |
-| name                                 |
-| category                             |
-| unit_price                           |
-| quantity                             |
-| low_stock_threshold                  |
-| active_status                        |
-+--------------------------------------+
-| __init__()                           |
-| validate_quantity(quantity)          |
-| restock(amount)                      |
-| sell(amount)                         |
-| is_low_stock()                       |
-+--------------------------------------+
+## Product Class UML Diagram
+
+```text
++-------------------------------+
+|            Product            |
++-------------------------------+
+| sku                           |
+| name                          |
+| category                      |
+| unit_price                    |
+| quantity                      |
+| low_stock_threshold           |
+| active_status                 |
++-------------------------------+
+| __init__()                    |
+| validate_quantity(quantity)   |
+| restock(amount)               |
+| sell(amount)                  |
+| is_low_stock()                |
++-------------------------------+
+```
 
 _**Acceptance Check**_: I completed tests to show that a Product object successfully rejects an invalid quantity and properly reports low stock. I attempted to add a product with a negative quantity, which resulted in rejection of the product. I viewed inventory to make sure the product was not added. I then viewed the low stock report to make sure it worked properly. I saved a test file to my test folder.
+
+---
