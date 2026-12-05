@@ -142,3 +142,33 @@ Here is a simple UML diagram of the Product class:
 _**Acceptance Check**_: I completed tests to show that a Product object successfully rejects an invalid quantity and properly reports low stock. I attempted to add a product with a negative quantity, which resulted in rejection of the product. I viewed inventory to make sure the product was not added. I then viewed the low stock report to make sure it worked properly. I saved a test file to my test folder.
 
 ---
+
+_**Week 10**_– This week, I updated my code and added my code for Week 10 to my prototype.py. I created a test file with assertion scripts for 13 tests. I saved the test file to my test folder, along with a screenshot of its results. _**Acceptance Check**_: The tests ran successfully. Here are my written test notes: 
+
+Test 1: Show that a Product object is created successfully. Input: Create a product with valid information and a quantity of 10. Expected results: Product object is created with the correct name and quantity. Actual results: Product object was created with the correct name and quantity. Pass/fail: Pass.
+
+Test 2: Show that a product can be restocked. Input: Restock a product with 5 additional units when it has 10. Expected results: Product quantity increases to 15. Actual results: Product quantity increased to 15. Pass/fail: Pass.
+
+Test 3: Show that a product can be sold. Input: Sell 3 units from a product with 15 in stock. Expected results: Product quantity decreases to 12. Actual results: Product quantity decreased to 12. Pass/fail: Pass.
+
+Test 4: Show that low stock is detected. Input: Set product quantity and low-stock threshold to 3. Expected results: Product is identified as low stock. Actual results: Product was identified as low stock. Pass/fail: Pass.
+
+Test 5: Show that a product above its low-stock threshold is not reported as low stock. Input: Set product quantity to 4 and threshold to 3. Expected results: Product is not identified as low stock. Actual results: Product was not identified as low stock. Pass/fail: Pass.
+
+Test 6: Show that a Product object rejects an empty SKU. Input: Create a product without a SKU. Expected results: A ValueError is raised and the product is not created. Actual results: A ValueError was raised and the product was not created. Pass/fail: Pass.
+
+Test 7: Show that a Product object rejects a zero unit price. Input: Create a product with a unit price of 0. Expected results: A ValueError is raised and the product is not created. Actual results: A ValueError was raised and the product was not created. Pass/fail: Pass.
+
+Test 8: Show that a Product object rejects a negative quantity. Input: Create a product with a quantity of -1. Expected results: A ValueError is raised and the product is not created. Actual results: A ValueError was raised and the product was not created. Pass/fail: Pass.
+
+Test 9: Show that a product rejects a restock quantity of zero. Input: Restock a product with 0 units. Expected results: An error is raised and the product quantity remains unchanged. Actual results: An error was raised and the product quantity remained unchanged. Pass/fail: Pass.
+
+Test 10: Show that a product rejects a sale larger than its available quantity. Input: Attempt to sell more units than the product has in stock. Expected results: A ValueError is raised and the product quantity remains unchanged. Actual results: A ValueError was raised and the product quantity remained unchanged. Pass/fail: Pass.
+
+Test 11: Show that inactive products cannot be sold. Input: Attempt to sell an inactive product. Expected results: A ValueError is raised and the product quantity remains unchanged. Actual results: A ValueError was raised and the product quantity remained unchanged. Pass/fail: Pass.
+
+Test 12: Show that an oversell does not change inventory or sales history. Input: Attempt to sell more units of DRK001 than are available. Expected results: The sale is rejected, and both product quantity and sales history remain unchanged. Actual results: The sale was rejected, and both product quantity and sales history remained unchanged. Pass/fail: Pass.
+
+Test 13: Show that an invalid transaction date is rejected. Input: Attempt to record a sale using an invalid date. Expected results: A ValueError is raised, and product quantity and sales history remain unchanged. Actual results: A ValueError was raised, and product quantity and sales history remained unchanged. Pass/fail: Pass.
+
+---
