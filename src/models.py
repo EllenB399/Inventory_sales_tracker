@@ -1,9 +1,10 @@
-#models.py
-#Product class
+# Product class
+
 class Product:
-    #Function for initializing product information
+    # Function for initializing product information
     def __init__(self, sku, name, category, unit_price,
                  quantity, low_stock_threshold, active_status):
+
         if sku.strip() == "":
             raise ValueError("SKU cannot be empty")
         if name.strip() == "":
@@ -25,25 +26,28 @@ class Product:
         self.low_stock_threshold = low_stock_threshold
         self.active_status = active_status
 
-    #Function for validating quantity
+    # Function for validating quantity
     def validate_quantity(self, quantity):
         if quantity <= 0:
             raise ValueError("Quantity must be positive")
 
-    #Function for restocking product
+    # Function for restocking product
     def restock(self, amount):
         self.validate_quantity(amount)
         self.quantity += amount
 
-    #Function for recording a sale
+    # Function for recording a sale
     def sell(self, amount):
         self.validate_quantity(amount)
+
         if not self.active_status:
             raise ValueError("Product is inactive")
+
         if amount > self.quantity:
             raise ValueError("Sale exceeds available inventory")
+
         self.quantity -= amount
 
-    #Function for checking low-stock status
+    # Function for checking low-stock status
     def is_low_stock(self):
         return self.quantity <= self.low_stock_threshold
