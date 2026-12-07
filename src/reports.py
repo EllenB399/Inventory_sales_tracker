@@ -1,9 +1,10 @@
 #reports.py
-#Functions for displaying inventory and sales reports
+# Functions for displaying inventory and sales reports
 
 from storage import products, sales_history
 
-#Function for displaying complete inventory report
+
+# Function for displaying complete inventory report
 def display_inventory():
     print("\n*** Inventory Report ***")
     print("------------------------------------------")
@@ -31,14 +32,14 @@ def display_inventory():
     print(f"Total Inventory Value: ${inventory_value:.2f}")
 
 
-#Function for displaying low-stock report
+# Function for displaying low-stock report
 def display_low_stock_report():
     print("\n*** Low Stock Report ***")
     print("------------------------------------------")
     low_stock_count = 0
 
     for product in products.values():
-        #Use Product class method to check low-stock status
+        # Use Product class method to check low-stock status
         if product.is_low_stock():
             print(f"SKU: {product.sku}")
             print(f"Name: {product.name}")
@@ -56,12 +57,11 @@ def display_low_stock_report():
     print(f"Total Low Stock Products: {low_stock_count}")
 
 
-#Function for getting transaction date
+# Function for getting transaction date
 def get_transaction_date(transaction):
     return transaction["date"]
 
-
-#Function for displaying chronological sales history
+# Function for displaying chronological sales history
 def display_sales_history():
     print("\n*** Sales History Report ***")
     print("------------------------------------------")
@@ -72,6 +72,7 @@ def display_sales_history():
     )
 
     total_sales = 0
+
     if not chronological_sales:
         print("No sales transactions recorded.")
         return
@@ -85,6 +86,7 @@ def display_sales_history():
         print(f"Quantity Sold: {transaction['quantity_sold']}")
         print(f"Subtotal: ${transaction['subtotal']:.2f}")
         print("------------------------------------------")
+
         total_sales += transaction["subtotal"]
 
     print(f"Total Transactions: {len(sales_history)}")
