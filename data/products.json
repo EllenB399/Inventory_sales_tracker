@@ -1,0 +1,56 @@
+[
+    {
+        "sku": "DRK001",
+        "name": "Latte",
+        "category": "Drink",
+        "unit_price": 3.0,
+        "quantity": 6,
+        "low_stock_threshold": 3,
+        "active_status": true
+    },
+    {
+        "sku": "DRK002",
+        "name": "Drip Coffee",
+        "category": "Drink",
+        "unit_price": 2.0,
+        "quantity": 20,
+        "low_stock_threshold": 5,
+        "active_status": true
+    },
+    {
+        "sku": "FD001",
+        "name": "Blueberry Scone",
+        "category": "Food",
+        "unit_price": 3.0,
+        "quantity": 8,
+        "low_stock_threshold": 2,
+        "active_status": true
+    },
+    {
+        "sku": "FD002",
+        "name": "Cranberry Scone",
+        "category": "Food",
+        "unit_price": 3.0,
+        "quantity": 4,
+        "low_stock_threshold": 2,
+        "active_status": true
+    },
+    {
+        "sku": "FD003",
+        "name": "Bagel",
+        "category": "Food",
+        "unit_price": 3.5,
+        "quantity": 12,
+        "low_stock_threshold": 3,
+        "active_status": true
+    },
+    {
+        "sku": "DRK003",
+        "name": "Espresso",
+        "category": "Drink",
+        "unit_price": 2.0,
+        "quantity": 8,
+        "low_stock_threshold": 3,
+        "active_status": true
+    }
+]
