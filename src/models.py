@@ -1,4 +1,5 @@
-# Product class
+#models.py
+#Product class
 
 class Product:
     # Function for initializing product information
