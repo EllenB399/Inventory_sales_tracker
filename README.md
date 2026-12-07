@@ -174,3 +174,7 @@ Test 13: Show that an invalid transaction date is rejected. Input: Attempt to re
 ---
 
 _**Week 11**_– This week, I separated my code into 5 modules: models.py contains my class Product, inventory.py contains functions related to inventory management, reports.py contains functions for displaying inventory, low-stock, and sales-history, storage.py contains stored product information and sales-transactions, main.py contains the menu display and main(). I created and ran a test suite which I saved to my tests folder. Tests were included for normal operations, invalid inputs, low-stock boundaries, overselling, and invalid transaction dates. Tests were also included for module integration, report functions, and the main menu. All tests passed successfully.
+
+_**Week 12**_– This week, I saved products and sales to documented JSON files in data/. I updated my python modules accordingly. _**Acceptance Check**_: My program runs successfully. I saved a product and sale, exit, restart, and verify identical inventory and sales totals.
+
+---
