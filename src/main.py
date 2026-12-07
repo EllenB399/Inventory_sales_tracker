@@ -8,13 +8,17 @@ from inventory import (
     record_sale,
     update_product
 )
+
 from reports import (
     display_inventory,
     display_low_stock_report,
     display_sales_history
 )
 
-#Function for displaying menu
+from storage import load_data
+
+
+# Function for displaying menu
 def display_menu():
     print("\n*** Menu Actions ***")
     print("1. Add Product")
@@ -28,8 +32,16 @@ def display_menu():
     print("9. Sales History Report")
     print("10. Exit")
 
-#Function for repeating command line menu
+
+# Function for repeating command line menu
 def main():
+
+    # Load saved information before displaying the menu
+    print("\nLoading inventory information...")
+    load_data()
+
+    print("Inventory Management System Ready.")
+
     while True:
         display_menu()
         choice = input("Enter your choice (1-10): ").strip()
@@ -53,6 +65,7 @@ def main():
                     f"{product.low_stock_threshold}"
                 )
                 print(f"Active Status: {product.active_status}")
+
             else:
                 print("Product not found.")
 
@@ -62,6 +75,7 @@ def main():
 
             if results:
                 print("\n*** Search Results ***")
+
                 for product in results:
                     print("------------------------------------------")
                     print(f"SKU: {product.sku}")
@@ -69,6 +83,7 @@ def main():
                     print(f"Category: {product.category}")
                     print(f"Unit Price: ${product.unit_price:.2f}")
                     print(f"Quantity: {product.quantity}")
+
             elif search_text.strip() != "":
                 print("No matching products found.")
 
@@ -97,6 +112,7 @@ def main():
         else:
             print("Invalid choice. Please enter a number between 1 and 10.")
 
-#Start program only when this file is run directly
+
+# Start program only when this file is run directly
 if __name__ == "__main__":
     main()
