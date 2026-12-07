@@ -1,4 +1,4 @@
-
+#inventory.py
 #Functions for managing products and inventory
 
 from datetime import datetime
