@@ -180,3 +180,10 @@ _**Week 12**_– This week, I saved products and sales to documented JSON files 
 ---
 
 _**Week 13**_– This week, I created a new module called transactions.py. In this module, I created a Transaction class with Sale and Restock subclasses. I also updated my other modules to keep everything working well together. Both Sale and Restock transactions are stored with a transaction identifier, product information, quantity, timestamp, and relevant price/subtotal data. I implemented polymorphic behavior in my transaction-history report with transaction.display_details() displaying different results depending on whether the transaction is a Sale or Restock. _**Acceptance Check**_: I ran my updated system and made both a valid Restock and Sale transaction. After each, I displayed the transaction history to find that both were successfully added.
+
+---
+
+_**Week 14**_– This week, I added a small recursive helper in my reports.py module. I included comments for the base case and recursive case. Base Case: If the list is empty, it returns 0 and stops the recursion. Recursive Case: It checks the first transaction, adds its quantity if it is a Sale, then calls itself with the remaining transactions. With my updated system, I tested invalid data rows, blank inputs, negative quantities, and malformed JSON. Everything ran as expected. I also cleaned up any duplicate code and improved error messages. _**Acceptance Check**_: I verified that the recursive total matches the total produced by the standard report. I did this by including an assertion statement at the end of my reports.py. Upon displaying the transaction history, a message appeared stating that the recursive and standard totals matched.
+
+---
+
