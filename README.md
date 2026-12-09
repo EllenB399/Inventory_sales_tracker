@@ -187,3 +187,46 @@ _**Week 14**_– This week, I added a small recursive helper in my reports.py mo
 
 ---
 
+_**Week 15**_– This week, I added updated my Menu system with reports for complete inventory, low-stock items, transaction history, sales summary, sales by product, sales by category, and best-selling product. For the best-selling product, I included a documented tie-rule in my reports.py: "Tie rule: display every product with the highest quantity sold." With the added reports, my Main Menu System now has 14 actions to choose from. _**Acceptance Check**_: After updating my modules, I demonstrated one normal sale, a rejected oversell, and save/reload behavior. I also created a Week15_Tests.py in my test folder. It uses a temporary product for testing. It runs 20 tests. Based on these tests, I recorded a written expected/actual results test log:
+
+Test 1: Create a valid product. Input: Valid product details, quantity 10. Expected: Product created correctly. Actual: Product created correctly. Pass/fail: Pass.
+
+Test 2: Reject blank SKU. Input: Empty SKU. Expected: ValueError. Actual: ValueError raised. Pass/fail: Pass.
+
+Test 3: Reject negative inventory. Input: Quantity -5. Expected: ValueError. Actual: ValueError raised. Pass/fail: Pass.
+
+Test 4: Check low-stock status. Input: Quantity 2, threshold 3. Expected: Low-stock status detected. Actual: Low-stock status detected. Pass/fail: Pass.
+
+Test 5: Process a sale. Input: Sell 2 TEST001 units. Expected: Quantity decreases to 8. Actual: Quantity decreased to 8. Pass/fail: Pass.
+
+Test 6: Reject overselling. Input: Sell 20 units when 8 are available. Expected: Sale rejected; quantity unchanged. Actual: Sale rejected; quantity unchanged. Pass/fail: Pass.
+
+Test 7: Reject zero-quantity sale. Input: Quantity 0. Expected: ValueError. Actual: ValueError raised. Pass/fail: Pass.
+
+Test 8: Reject negative-quantity sale. Input: Quantity -2. Expected: ValueError. Actual: ValueError raised. Pass/fail: Pass.
+
+Test 9: Reject inactive-product sale. Input: Sell 1 inactive unit. Expected: Sale rejected. Actual: Sale rejected. Pass/fail: Pass.
+
+Test 10: Calculate revenue. Input: Sale transactions. Expected: Correct revenue total. Actual: Revenue calculated. Pass/fail: Pass.
+
+Test 11: Calculate units sold. Input: Sale quantities. Expected: Correct units total. Actual: Units calculated. Pass/fail: Pass.
+
+Test 12: Compare quantity calculations. Input: Recursive and standard totals. Expected: Totals match. Actual: Totals matched. Pass/fail: Pass.
+
+Test 13: Display inventory report. Input: Run inventory report. Expected: Inventory details and totals displayed. Actual: Report displayed. Pass/fail: Pass.
+
+Test 14: Display low-stock report. Input: Run low-stock report. Expected: Low-stock products displayed. Actual: Report displayed. Pass/fail: Pass.
+
+Test 15: Display transaction history. Input: Run history report. Expected: Sales and restocks displayed. Actual: Report displayed. Pass/fail: Pass.
+
+Test 16: Display sales summary. Input: Run sales summary. Expected: Revenue and units displayed. Actual: Report displayed. Pass/fail: Pass.
+
+Test 17: Display sales by product. Input: Run product sales report. Expected: Sales grouped by product. Actual: Report displayed correctly. Pass/fail: Pass.
+
+Test 18: Display sales by category. Input: Run category sales report. Expected: Sales grouped by category. Actual: Report displayed correctly. Pass/fail: Pass.
+
+Test 19: Display best-selling product. Input: Run best-seller report. Expected: Highest-selling product(s) displayed, including ties. Actual: Report displayed correctly. Pass/fail: Pass.
+
+Test 20: Save and reload data. Input: Save and reload inventory and transactions. Expected: TEST001 and its sale are preserved. Actual: Data reloaded correctly. Pass/fail: Pass.
+
+---
