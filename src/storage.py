@@ -3,6 +3,7 @@
 import json
 from models import Product
 from transactions import Sale, Restock
+
 #File locations
 PRODUCTS_FILE = "data/products.json"
 SALES_FILE = "data/sales.json"
@@ -55,8 +56,11 @@ def save_products():
             "low_stock_threshold": product.low_stock_threshold,
             "active_status": product.active_status
         })
-    with open(PRODUCTS_FILE, "w") as file:
-        json.dump(product_data, file, indent=4)
+    try:
+        with open(PRODUCTS_FILE, "w") as file:
+            json.dump(product_data, file, indent=4)
+    except OSError as error:
+        print("Unable to save products:", error)
 
 #Load products from JSON
 def load_products():
@@ -68,7 +72,7 @@ def load_products():
         loaded_products = {}
         for item in product_data:
             if not isinstance(item, dict):
-                raise ValueError("Invalid product information")
+                raise ValueError("A product row is not a dictionary")
             product = Product(
                 item["sku"],
                 item["name"],
@@ -79,9 +83,10 @@ def load_products():
                 item["active_status"]
             )
             if product.sku in loaded_products:
-                raise ValueError("Duplicate product SKU")
+                raise ValueError("Duplicate product SKU: " + product.sku)
             loaded_products[product.sku] = product
-        #Replace existing products only after all records load
+
+        #Replace existing products only after all rows load successfully
         products.clear()
         products.update(loaded_products)
         print("Products loaded successfully.")
@@ -96,10 +101,10 @@ def load_products():
         OSError,
         AttributeError
     ) as error:
-        print("Error loading products:", error)
+        print("Unable to load products:", error)
         print("Existing product information was preserved.")
 
-#Save sales and restock transactions to JSON
+#Save sale and restock transactions to JSON
 def save_transactions():
     transaction_data = []
     for transaction in transactions:
@@ -123,10 +128,13 @@ def save_transactions():
                 "quantity": transaction.quantity,
                 "timestamp": transaction.timestamp
             })
-    with open(SALES_FILE, "w") as file:
-        json.dump(transaction_data, file, indent=4)
+    try:
+        with open(SALES_FILE, "w") as file:
+            json.dump(transaction_data, file, indent=4)
+    except OSError as error:
+        print("Unable to save transactions:", error)
 
-#Load sales and restock transactions from JSON
+#Load sale and restock transactions from JSON
 def load_transactions():
     try:
         with open(SALES_FILE, "r") as file:
@@ -136,9 +144,9 @@ def load_transactions():
         loaded_transactions = []
         for item in transaction_data:
             if not isinstance(item, dict):
-                raise ValueError("Invalid transaction information")
+                raise ValueError("A transaction row is not a dictionary")
             transaction_type = item.get("transaction_type", "Sale")
-            #Support the field names used by the older Week 12 file
+            #Support older Week 12 field names
             timestamp = item.get("timestamp", item.get("date"))
             quantity = item.get("quantity", item.get("quantity_sold"))
             if transaction_type == "Sale":
@@ -163,9 +171,9 @@ def load_transactions():
                     timestamp
                 )
             else:
-                raise ValueError("Unknown transaction type")
+                raise ValueError("Unknown transaction type: " + str(transaction_type))
             loaded_transactions.append(transaction)
-        #Replace existing transactions only after all records load
+        #Replace existing transactions only after all rows load successfully
         transactions.clear()
         transactions.extend(loaded_transactions)
         print("Transactions loaded successfully.")
@@ -178,13 +186,14 @@ def load_transactions():
         TypeError,
         ValueError,
         OSError,
-        AttributeError
+        AttributeError,
+        ZeroDivisionError
     ) as error:
-        print("Error loading transactions:", error)
+        print("Unable to load transactions:", error)
         print("Existing transaction information was preserved.")
 
 #Load all saved information
 def load_data():
-    print("\nLoading inventory information")
+    print("\nLoading inventory information.")
     load_products()
     load_transactions()
