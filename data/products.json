@@ -4,7 +4,7 @@
         "name": "Latte",
         "category": "Drink",
         "unit_price": 3.0,
-        "quantity": 2,
+        "quantity": 4,
         "low_stock_threshold": 3,
         "active_status": true
     },
