@@ -178,3 +178,5 @@ _**Week 11**_– This week, I separated my code into 5 modules: models.py contai
 _**Week 12**_– This week, I saved products and sales to documented JSON files in data/. I updated my python modules accordingly. _**Acceptance Check**_: My program runs successfully. I saved a product and sale, exit, restart, and verify identical inventory and sales totals.
 
 ---
+
+_**Week 13**_– This week, I created a new module called transactions.py. In this module, I created a Transaction class with Sale and Restock subclasses. I also updated my other modules to keep everything working well together. Both Sale and Restock transactions are stored with a transaction identifier, product information, quantity, timestamp, and relevant price/subtotal data. I implemented polymorphic behavior in my transaction-history report with transaction.display_details() displaying different results depending on whether the transaction is a Sale or Restock. _**Acceptance Check**_: I ran my updated system and made both a valid Restock and Sale transaction. After each, I displayed the transaction history to find that both were successfully added.
