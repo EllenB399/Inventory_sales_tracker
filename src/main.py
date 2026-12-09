@@ -11,14 +11,19 @@ from inventory import (
 from reports import (
     display_inventory,
     display_low_stock_report,
-    display_sales_history
+    display_sales_history,
+    display_sales_summary,
+    display_sales_by_product,
+    display_sales_by_category,
+    display_best_selling_product
 )
 from storage import load_data
 
 #Main menu function
 def main():
-    # Load saved information before displaying the menu
+    #Load saved information before displaying the menu
     load_data()
+
     while True:
         print("\n================================")
         print("MAIN MENU SYSTEM")
@@ -32,7 +37,12 @@ def main():
         print("7. Display Inventory Report")
         print("8. Display Low-Stock Report")
         print("9. Display Transaction History")
-        print("10. Exit")
+        print("10. Display Sales Summary")
+        print("11. Display Sales by Product")
+        print("12. Display Sales by Category")
+        print("13. Display Best-Selling Product")
+        print("14. Exit")
+
         choice = input("Enter your choice: ").strip()
         if choice == "1":
             add_product()
@@ -85,10 +95,18 @@ def main():
         elif choice == "9":
             display_sales_history()
         elif choice == "10":
+            display_sales_summary()
+        elif choice == "11":
+            display_sales_by_product()
+        elif choice == "12":
+            display_sales_by_category()
+        elif choice == "13":
+            display_best_selling_product()
+        elif choice == "14":
             print("Exiting System")
             break
         else:
-            print("Invalid choice. Please enter a number from 1 to 10.")
+            print("Invalid choice. Please enter a number from 1 to 14.")
 
 #Run the main menu
 if __name__ == "__main__":
