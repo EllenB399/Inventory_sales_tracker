@@ -67,29 +67,36 @@ def load_products():
     try:
         with open(PRODUCTS_FILE, "r") as file:
             product_data = json.load(file)
+
         if not isinstance(product_data, list):
             raise ValueError("Product data must be a list")
+
         loaded_products = {}
+
         for item in product_data:
             if not isinstance(item, dict):
                 raise ValueError("A product row is not a dictionary")
+
             product = Product(
                 item["sku"],
                 item["name"],
                 item["category"],
-                float(item["unit_price"]),
-                int(item["quantity"]),
-                int(item["low_stock_threshold"]),
+                item["unit_price"],
+                item["quantity"],
+                item["low_stock_threshold"],
                 item["active_status"]
             )
+
             if product.sku in loaded_products:
                 raise ValueError("Duplicate product SKU: " + product.sku)
+
             loaded_products[product.sku] = product
 
         #Replace existing products only after all rows load successfully
         products.clear()
         products.update(loaded_products)
         print("Products loaded successfully.")
+
     except FileNotFoundError:
         print("Product file not found. Using sample products.")
         save_products()
@@ -107,6 +114,7 @@ def load_products():
 #Save sale and restock transactions to JSON
 def save_transactions():
     transaction_data = []
+
     for transaction in transactions:
         if isinstance(transaction, Sale):
             transaction_data.append({
@@ -128,6 +136,7 @@ def save_transactions():
                 "quantity": transaction.quantity,
                 "timestamp": transaction.timestamp
             })
+
     try:
         with open(SALES_FILE, "w") as file:
             json.dump(transaction_data, file, indent=4)
@@ -139,44 +148,66 @@ def load_transactions():
     try:
         with open(SALES_FILE, "r") as file:
             transaction_data = json.load(file)
+
         if not isinstance(transaction_data, list):
             raise ValueError("Transaction data must be a list")
+
         loaded_transactions = []
+        transaction_ids = []
+
         for item in transaction_data:
             if not isinstance(item, dict):
                 raise ValueError("A transaction row is not a dictionary")
+
             transaction_type = item.get("transaction_type", "Sale")
+
             #Support older Week 12 field names
             timestamp = item.get("timestamp", item.get("date"))
             quantity = item.get("quantity", item.get("quantity_sold"))
+
             if transaction_type == "Sale":
                 unit_price = item.get("unit_price")
+
                 if unit_price is None:
                     subtotal = float(item["subtotal"])
-                    unit_price = subtotal / int(quantity)
+                    unit_price = subtotal / quantity
+
                 transaction = Sale(
                     item["transaction_id"],
                     item["sku"],
                     item["product_name"],
-                    int(quantity),
+                    quantity,
                     timestamp,
-                    float(unit_price)
+                    unit_price
                 )
+
             elif transaction_type == "Restock":
                 transaction = Restock(
                     item["transaction_id"],
                     item["sku"],
                     item["product_name"],
-                    int(quantity),
+                    quantity,
                     timestamp
                 )
+
             else:
-                raise ValueError("Unknown transaction type: " + str(transaction_type))
+                raise ValueError(
+                    "Unknown transaction type: " + str(transaction_type)
+                )
+
+            if transaction.transaction_id in transaction_ids:
+                raise ValueError(
+                    "Duplicate transaction ID: " + transaction.transaction_id
+                )
+
+            transaction_ids.append(transaction.transaction_id)
             loaded_transactions.append(transaction)
+
         #Replace existing transactions only after all rows load successfully
         transactions.clear()
         transactions.extend(loaded_transactions)
         print("Transactions loaded successfully.")
+
     except FileNotFoundError:
         print("Transaction file not found. Using sample transactions.")
         save_transactions()
