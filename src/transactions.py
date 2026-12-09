@@ -12,15 +12,18 @@ class Transaction:
             raise ValueError("SKU cannot be empty")
         if not isinstance(product_name, str) or product_name.strip() == "":
             raise ValueError("Product name cannot be empty")
-        if quantity <= 0:
-            raise ValueError("Transaction quantity must be positive")
+        if (not isinstance(quantity, int)
+                or isinstance(quantity, bool) or quantity <= 0):
+            raise ValueError("Transaction quantity must be a positive whole number")
         if not isinstance(timestamp, str) or timestamp.strip() == "":
             raise ValueError("Transaction date cannot be empty")
-        self.transaction_id = transaction_id
-        self.sku = sku
-        self.product_name = product_name
+
+        self.transaction_id = transaction_id.strip()
+        self.sku = sku.strip().upper()
+        self.product_name = product_name.strip()
         self.quantity = quantity
-        self.timestamp = timestamp
+        self.timestamp = timestamp.strip()
+
     #Shared transaction display function
     def display_details(self):
         print("------------------------------------------")
@@ -41,10 +44,13 @@ class Sale(Transaction):
             quantity,
             timestamp
         )
-        if unit_price <= 0:
-            raise ValueError("Unit price must be positive")
-        self.unit_price = unit_price
+        if (not isinstance(unit_price, (int, float))
+                or isinstance(unit_price, bool) or unit_price <= 0):
+            raise ValueError("Unit price must be a positive number")
+
+        self.unit_price = float(unit_price)
         self.subtotal = self.unit_price * self.quantity
+
     #Display sale information
     def display_details(self):
         super().display_details()
@@ -63,6 +69,7 @@ class Restock(Transaction):
             quantity,
             timestamp
         )
+
     #Display restock information
     def display_details(self):
         super().display_details()
