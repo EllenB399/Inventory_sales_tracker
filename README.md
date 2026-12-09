@@ -231,7 +231,19 @@ Test 20: Save and reload data. Input: Save and reload inventory and transactions
 
 ---
 
-***Week 16*** – This week, I completed final integration testing using GitHub Codespaces. I opened my repository in a clean cloud-based environment, verified that Python was available, and successfully launched my application using python src/main.py. I also ran my Week 15 test suite using PYTHONPATH=src python tests/Week15_Tests.py. All tests ran successfully.
+***Week 16*** – This week, I completed final integration testing using GitHub Codespaces. I opened my repository in a clean cloud-based environment, verified that Python was available, and successfully launched my application using python src/main.py. I also ran my Week 15 test suite using PYTHONPATH=src python tests/Week15_Tests.py. All tests ran successfully. These are the steps I used: 1. Open the project in GitHub Codespaces or a Python environment. 2. Open a terminal in the project folder. 3. Run the application:
+
+```bash
+python src/main.py
+```
+
+Run the Week 15 test suite with:
+
+```bash
+PYTHONPATH=src python tests/Week15_Tests.py
+```
+
+The test suite uses a temporary product to avoid changing the original inventory during testing.
 
 ***Acceptance Check***: The application launched successfully, and the test suite completed without errors in the clean environment.
 
