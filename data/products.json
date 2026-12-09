@@ -52,5 +52,14 @@
         "quantity": 8,
         "low_stock_threshold": 3,
         "active_status": true
+    },
+    {
+        "sku": "DRK004",
+        "name": "Sparkling Refresher",
+        "category": "Drink",
+        "unit_price": 4.0,
+        "quantity": 7,
+        "low_stock_threshold": 3,
+        "active_status": true
     }
 ]
