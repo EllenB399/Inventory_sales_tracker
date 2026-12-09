@@ -230,3 +230,9 @@ Test 19: Display best-selling product. Input: Run best-seller report. Expected: 
 Test 20: Save and reload data. Input: Save and reload inventory and transactions. Expected: TEST001 and its sale are preserved. Actual: Data reloaded correctly. Pass/fail: Pass.
 
 ---
+
+***Week 16*** – This week, I completed final integration testing using GitHub Codespaces. I opened my repository in a clean cloud-based environment, verified that Python was available, and successfully launched my application using python src/main.py. I also ran my Week 15 test suite using PYTHONPATH=src python tests/Week15_Tests.py. All tests ran successfully.
+
+***Acceptance Check***: The application launched successfully, and the test suite completed without errors in the clean environment.
+
+---
