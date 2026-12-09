@@ -1,5 +1,5 @@
 #main.py
-#Main menu for the system
+#Main menu system
 from inventory import (
     add_product,
     find_by_SKU,
@@ -17,7 +17,7 @@ from storage import load_data
 
 #Main menu function
 def main():
-    #Load saved information before displaying the menu
+    # Load saved information before displaying the menu
     load_data()
     while True:
         print("\n================================")
@@ -37,7 +37,10 @@ def main():
         if choice == "1":
             add_product()
         elif choice == "2":
-            sku = input("Enter SKU to find: ")
+            sku = input("Enter SKU to find: ").strip()
+            if sku == "":
+                print("SKU cannot be blank.")
+                continue
             product = find_by_SKU(sku)
             if product is None:
                 print("Product not found.")
@@ -50,7 +53,12 @@ def main():
                 print("Quantity:", product.quantity)
                 print("Active:", product.active_status)
         elif choice == "3":
-            search_text = input("Enter product name to search: ")
+            search_text = input(
+                "Enter product name to search: "
+            ).strip()
+            if search_text == "":
+                print("Search text cannot be blank.")
+                continue
             matching_products = search_products_by_name(search_text)
             if not matching_products:
                 print("No matching products found.")
