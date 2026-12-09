@@ -1,20 +1,13 @@
 #storage.py
-#Store product and sales information
-
+#Save and load product and transaction information
 import json
-import os
-
 from models import Product
+from transactions import Sale, Restock
+#File locations
+PRODUCTS_FILE = "data/products.json"
+SALES_FILE = "data/sales.json"
 
-
-# Store the location of the data folder
-DATA_FOLDER = "data"
-
-# Store the names of the JSON files
-PRODUCTS_FILE = os.path.join(DATA_FOLDER, "products.json")
-SALES_FILE = os.path.join(DATA_FOLDER, "sales.json")
-
-# Store sample product information using Product objects
+#Sample products
 products = {
     "DRK001": Product(
         "DRK001", "Latte", "Drink", 3.00, 2, 3, True
@@ -33,43 +26,25 @@ products = {
     )
 }
 
-# Store sample sales transactions in a list of dictionaries
-sales_history = [
-    {
-        "transaction_id": "TXN1",
-        "sku": "DRK001",
-        "product_name": "Latte",
-        "unit_price": 3.00,
-        "quantity_sold": 1,
-        "subtotal": 3.00,
-        "date": "2026-12-01 09:00:00"
-    },
-    {
-        "transaction_id": "TXN2",
-        "sku": "FD001",
-        "product_name": "Blueberry Scone",
-        "unit_price": 3.00,
-        "quantity_sold": 2,
-        "subtotal": 6.00,
-        "date": "2026-12-01 10:30:00"
-    },
-    {
-        "transaction_id": "TXN3",
-        "sku": "DRK002",
-        "product_name": "Drip Coffee",
-        "unit_price": 2.00,
-        "quantity_sold": 1,
-        "subtotal": 2.00,
-        "date": "2026-12-02 08:15:00"
-    }
+#Sample transactions
+transactions = [
+    Sale(
+        "TXN1", "DRK001", "Latte",
+        1, "2026-12-01 09:00:00", 3.00
+    ),
+    Sale(
+        "TXN2", "FD001", "Blueberry Scone",
+        2, "2026-12-01 10:30:00", 3.00
+    ),
+    Sale(
+        "TXN3", "DRK002", "Drip Coffee",
+        1, "2026-12-02 08:15:00", 2.00
+    )
 ]
 
-# Save product information to JSON
+#Save products to JSON
 def save_products():
-    os.makedirs(DATA_FOLDER, exist_ok=True)
-
     product_data = []
-
     for product in products.values():
         product_data.append({
             "sku": product.sku,
@@ -80,111 +55,136 @@ def save_products():
             "low_stock_threshold": product.low_stock_threshold,
             "active_status": product.active_status
         })
-
     with open(PRODUCTS_FILE, "w") as file:
         json.dump(product_data, file, indent=4)
 
-# Save sales history to JSON
-def save_sales():
-    os.makedirs(DATA_FOLDER, exist_ok=True)
-
-    with open(SALES_FILE, "w") as file:
-        json.dump(sales_history, file, indent=4)
-
-# Load product information from JSON
+#Load products from JSON
 def load_products():
-    if not os.path.exists(PRODUCTS_FILE):
-        print("Products file not found. Using sample products.")
-        save_products()
-        return
-
     try:
         with open(PRODUCTS_FILE, "r") as file:
             product_data = json.load(file)
-
         if not isinstance(product_data, list):
-            raise ValueError("Product data must be a list.")
-
+            raise ValueError("Product data must be a list")
         loaded_products = {}
-
         for item in product_data:
             if not isinstance(item, dict):
-                raise ValueError("Invalid product information.")
-
+                raise ValueError("Invalid product information")
             product = Product(
                 item["sku"],
                 item["name"],
                 item["category"],
-                item["unit_price"],
-                item["quantity"],
-                item["low_stock_threshold"],
+                float(item["unit_price"]),
+                int(item["quantity"]),
+                int(item["low_stock_threshold"]),
                 item["active_status"]
             )
-
             if product.sku in loaded_products:
-                raise ValueError("Duplicate SKU found in saved data.")
-
+                raise ValueError("Duplicate product SKU")
             loaded_products[product.sku] = product
-
-        # Update the existing dictionary rather than replacing it
+        #Replace existing products only after all records load
         products.clear()
         products.update(loaded_products)
-
         print("Products loaded successfully.")
+    except FileNotFoundError:
+        print("Product file not found. Using sample products.")
+        save_products()
+    except (
+        json.JSONDecodeError,
+        KeyError,
+        TypeError,
+        ValueError,
+        OSError,
+        AttributeError
+    ) as error:
+        print("Error loading products:", error)
+        print("Existing product information was preserved.")
 
-    except (json.JSONDecodeError, KeyError, TypeError,
-            ValueError, OSError) as error:
+#Save sales and restock transactions to JSON
+def save_transactions():
+    transaction_data = []
+    for transaction in transactions:
+        if isinstance(transaction, Sale):
+            transaction_data.append({
+                "transaction_type": "Sale",
+                "transaction_id": transaction.transaction_id,
+                "sku": transaction.sku,
+                "product_name": transaction.product_name,
+                "quantity": transaction.quantity,
+                "timestamp": transaction.timestamp,
+                "unit_price": transaction.unit_price,
+                "subtotal": transaction.subtotal
+            })
+        elif isinstance(transaction, Restock):
+            transaction_data.append({
+                "transaction_type": "Restock",
+                "transaction_id": transaction.transaction_id,
+                "sku": transaction.sku,
+                "product_name": transaction.product_name,
+                "quantity": transaction.quantity,
+                "timestamp": transaction.timestamp
+            })
+    with open(SALES_FILE, "w") as file:
+        json.dump(transaction_data, file, indent=4)
 
-        print("Could not load products.")
-        print("Keeping the existing in-memory product information.")
-        print(error)
-
-# Load sales history from JSON
-def load_sales():
-    if not os.path.exists(SALES_FILE):
-        print("Sales file not found. Using sample sales history.")
-        save_sales()
-        return
-
+#Load sales and restock transactions from JSON
+def load_transactions():
     try:
         with open(SALES_FILE, "r") as file:
-            loaded_sales = json.load(file)
+            transaction_data = json.load(file)
+        if not isinstance(transaction_data, list):
+            raise ValueError("Transaction data must be a list")
+        loaded_transactions = []
+        for item in transaction_data:
+            if not isinstance(item, dict):
+                raise ValueError("Invalid transaction information")
+            transaction_type = item.get("transaction_type", "Sale")
+            #Support the field names used by the older Week 12 file
+            timestamp = item.get("timestamp", item.get("date"))
+            quantity = item.get("quantity", item.get("quantity_sold"))
+            if transaction_type == "Sale":
+                unit_price = item.get("unit_price")
+                if unit_price is None:
+                    subtotal = float(item["subtotal"])
+                    unit_price = subtotal / int(quantity)
+                transaction = Sale(
+                    item["transaction_id"],
+                    item["sku"],
+                    item["product_name"],
+                    int(quantity),
+                    timestamp,
+                    float(unit_price)
+                )
+            elif transaction_type == "Restock":
+                transaction = Restock(
+                    item["transaction_id"],
+                    item["sku"],
+                    item["product_name"],
+                    int(quantity),
+                    timestamp
+                )
+            else:
+                raise ValueError("Unknown transaction type")
+            loaded_transactions.append(transaction)
+        #Replace existing transactions only after all records load
+        transactions.clear()
+        transactions.extend(loaded_transactions)
+        print("Transactions loaded successfully.")
+    except FileNotFoundError:
+        print("Transaction file not found. Using sample transactions.")
+        save_transactions()
+    except (
+        json.JSONDecodeError,
+        KeyError,
+        TypeError,
+        ValueError,
+        OSError,
+        AttributeError
+    ) as error:
+        print("Error loading transactions:", error)
+        print("Existing transaction information was preserved.")
 
-        if not isinstance(loaded_sales, list):
-            raise ValueError("Sales data must be a list.")
-
-        required_fields = [
-            "transaction_id",
-            "sku",
-            "product_name",
-            "unit_price",
-            "quantity_sold",
-            "subtotal",
-            "date"
-        ]
-
-        for transaction in loaded_sales:
-            if not isinstance(transaction, dict):
-                raise ValueError("Invalid sales transaction.")
-
-            for field in required_fields:
-                if field not in transaction:
-                    raise ValueError("Missing sales information.")
-
-        # Update the existing list rather than replacing it
-        sales_history.clear()
-        sales_history.extend(loaded_sales)
-
-        print("Sales history loaded successfully.")
-
-    except (json.JSONDecodeError, KeyError, TypeError,
-            ValueError, OSError) as error:
-
-        print("Could not load sales history.")
-        print("Keeping the existing in-memory sales information.")
-        print(error)
-
-# Load all saved information
+#Load all saved information
 def load_data():
+    print("\nLoading inventory information")
     load_products()
-    load_sales()
+    load_transactions()
